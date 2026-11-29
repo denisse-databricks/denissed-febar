@@ -6,11 +6,5 @@ Row counts in schema oncall after load:
   review_decisions    0   (filled by the on-call DS in the app)
   team_memory         5   (seeded lessons)
 
-Model serving endpoint febar-churn-model serves denisse_febar.ml.member_churn_model version 1 (scale to zero).
-
-Serving update: version 1 failed to deploy (serving container resolved an incompatible scikit-learn/numpy pair).
-Fix: retrained as version 2 with pinned training-time requirements (job run 932572226123341); endpoint READY.
-Live request to febar-churn-model (returns predicted churn class: 1 = will churn, 0 = retained; probabilities live in gold_member_scored):
-  input 1: Basic, EMEA, paid_social, tenure 3, engagement 20, 1 payment failure, 2 renewals
-  input 2: Annual, NA-East, referral, tenure 20, engagement 80, 0 failures, 6 renewals
-  response: {"predictions":[1,0]}
+Model serving: see 08_endpoint_scoring.md (endpoint febar-churn-model, now version 3, returns probabilities,
+and is used for batch scoring of every member).
