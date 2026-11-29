@@ -4,8 +4,7 @@ Job `febar-sync-decisions-to-delta` (run 180174651188225, SUCCESS) reads Review 
 `denisse_febar.gold.agent_review_outcomes`, one row per drafted package with the independent AI verdict, scores, latency and the latest human decision.
 Reviewer identity is reduced to a type (human or scripted demo); no emails are stored.
 
-Result: 6 rows, 1 decided (the scripted learning-loop demo, reviewer_type 'scripted demo'), 0 accepted as-is; AI verdicts: 5 APPROVE, 1 REVISE.
-The acceptance rate is therefore not yet meaningful. It becomes real once on-call reviewers submit decisions in the app and the job runs again.
+Result after a human review: 6 packages, 2 decided: one scripted learning-loop demo (reviewer_type 'scripted demo') and one real accept on DSO-1000 submitted through the app (reviewer_type 'human'). Genie, excluding scripted rows, answers "1 out of 1 reviewed drafts accepted as-is (100%)". That is n = 1, so it shows the loop works end to end, not an acceptance rate to rely on.
 
 The table is attached to the Genie Agent, so the agent can be asked about itself. Live answers after the change (the first two confirm the business answers did not regress):
 

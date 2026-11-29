@@ -9,7 +9,7 @@ About 160 analytics tickets a month reach a four-person data science on-call rot
 Databricks Healthcare & Life Sciences Industry Outcome Map, Healthcare: Payer / Provider, Health Plan Outcomes. Use cases addressed: **Predict Member Churn** (under Enroll & Retain Members) and **Deliver Digital Health Application** (under Personalize Engagement). Vitalia is a direct-to-consumer digital health program with paid plans, the nearest fit; no map matches a subscription health app exactly.
 - **Buyers and scorecards (typical, to confirm with the customer):** executive sponsor (VP growth analytics): member retention and revenue retained; finance partner: marketing spend efficiency and forecast accuracy; on-call lead: time to first response, backlog, rework rate. The build speeds and de-risks the decisions behind them; it does not cut churn by itself.
 - **Positioning (our view, not a market study):** members switch apps easily, so learning fastest why they leave is the edge. Versus hiring more data scientists (about $480K a year for the same capacity), a generic chatbot (no governed trial rule or independent check), dashboards (known questions only) or separate tools (more to govern), one governed journey is the differentiator.
-- **Regulatory context:** health data is regulated (HIPAA in the US); this build is synthetic and non-PHI. Implemented: a Unity Catalog column mask on `member_id` (authorized readers see raw ids, others a stable pseudonym), the identifier hidden from Genie, and audit-log review. **Not implemented:** row filters, a HIPAA-eligible-feature review, a dedicated PHI-readers group. Non-member execution is unverified (`evidence/10_phi_controls.md`).
+- **Regulatory context:** health data is regulated (HIPAA in the US); this build is synthetic and non-PHI. Implemented: a Unity Catalog column mask on `member_id` (authorized readers see raw ids, others a stable pseudonym), the identifier hidden from Genie, and audit-log review. **Not implemented:** row filters, a HIPAA-eligible-feature review, a dedicated PHI-readers group. Verified as the app's own identity (`evidence/10_phi_controls.md`); the first rule let the app see raw ids and was fixed.
 
 Deck: [deck/Vitalia_DS_OnCall_Review_Agent.pdf](deck/Vitalia_DS_OnCall_Review_Agent.pdf).
 
@@ -40,7 +40,7 @@ raw JSON (members, events, tickets)
 | Evidence | Finding |
 |---|---|
 | [01_build_stages.md](evidence/01_build_stages.md) | Events 35,025 -> 34,639 clean, tickets 167 -> 160; AUC 0.75; Lakebase loaded |
-| [09_decisions_to_delta.md](evidence/09_decisions_to_delta.md) | Decisions synced to Delta; Genie answers "how often are drafts accepted as-is?" (0 human reviews so far) |
+| [09_decisions_to_delta.md](evidence/09_decisions_to_delta.md) | Decisions synced to Delta; Genie answers "how often are drafts accepted as-is?" (1 human review so far) |
 | [08_endpoint_scoring.md](evidence/08_endpoint_scoring.md) | Endpoint returns probabilities; 6,000 members scored through it; matches training-time scores |
 | [05_review_agent_run.md](evidence/05_review_agent_run.md) | 6 tickets: 3 approved, 3 sent back by the reviewer; median 32 s to a first draft |
 | [06_eval_and_learning_loop.md](evidence/06_eval_and_learning_loop.md) | MLflow judges: safety, relevance, structure, no-causal-claims 1.0; honest-about-gaps 0.5; exact-figures 0.33. REVISE -> APPROVE after a saved lesson |
@@ -52,9 +52,8 @@ Measured: 32 s median draft time, reviewer verdicts, eval scores, row counts. **
 
 ## Honest limitations
 - Synthetic data with built-in signal; the churn model (AUC 0.75) is a pattern demo, not production accuracy.
-- The only recorded decision is the **scripted** learning-loop demo (one run): it shows the mechanism, not a statistical improvement, and the acceptance rate is not yet meaningful.
+- Decisions so far: one **scripted** learning-loop demo and one human accept, so the acceptance rate rests on n = 1; the loop works end to end, but it is not a statistic.
 - The eval exposes a real weakness: drafts round percentages in the conclusion (exact-figures 0.33), the next lesson to teach. n = 6 tickets and LLM judges: directional only.
-- The app's Submit-decision button has not been exercised by a live click; its privileges and SQL are covered by `tests/app_smoke_test.py`.
 
 ## Run order (Databricks workspace with serverless, Unity Catalog, Lakebase, Apps)
 1. `data/01_generate_raw_data.py` (notebook) writes JSON to the volume `denisse_febar.raw.landing`.

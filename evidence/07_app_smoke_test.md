@@ -25,4 +25,4 @@ Newest Review Packages. DSO-1000 was created at 05:05 UTC, 20 minutes after the 
 | DSO-1006 | REVISE | 29.6 | 2026-11-29 04:23:15 | True |
 
 Reviewer decisions recorded so far: [["DSO-1033", "edit", "scripted-reviewer (demo)", "2026-11-29 04:44:28.321276+00:00"]]
-The one decision is the scripted learning-loop demo, not a decision submitted through the app. The app's Submit decision path is covered by the privilege and rolled-back write checks above, not yet by a live click.
+Update: a human Submit decision (an accept on DSO-1000) was later recorded through the app and synced to Delta (see 09_decisions_to_delta.md). The decision shown above is the earlier scripted demo.
