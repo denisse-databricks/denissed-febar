@@ -10,7 +10,7 @@ Databricks Healthcare & Life Sciences Industry Outcome Map, Healthcare: Payer / 
 - **Buyers:** the executive sponsor (VP Data or growth analytics) cares about retained revenue and decision speed; the domain owner (data science on-call lead) cares about hours and answer quality.
 - **Regulatory context:** health data is regulated (HIPAA in the US). This build uses synthetic, non-PHI data only. With real member data the design would add Unity Catalog column masks and tags on identifiers, restrict Genie and the app to masked views, use UC audit logs for access review, and use only HIPAA-eligible features. **These controls are not implemented here.**
 
-Story, KPIs and demo script: [docs/STORY.md](docs/STORY.md). Business deck: [deck/Vitalia_DS_OnCall_Review_Agent.pdf](deck/Vitalia_DS_OnCall_Review_Agent.pdf) (text copy: `.txt`).
+Business deck: [deck/Vitalia_DS_OnCall_Review_Agent.pdf](deck/Vitalia_DS_OnCall_Review_Agent.pdf) (text copy: `.txt`).
 
 ## How the six required stages connect
 ```
@@ -22,6 +22,7 @@ raw JSON (members, events, tickets)
   -> Lakebase: ticket queue, drafts, reviewer decisions, team memory
   -> Review agent: recall memory -> Genie -> Claude drafts -> GPT reviews -> MLflow traces
   -> Databricks App (Streamlit): human accept / edit / reject, lessons saved back to memory
+  -> Job syncs decisions to Delta (agent_review_outcomes); Genie answers questions about the agent itself
 ```
 
 | FE Bar stage | What is here | Where |
@@ -37,11 +38,9 @@ raw JSON (members, events, tickets)
 ## Results (all committed as text in `evidence/`)
 | Evidence | Finding |
 |---|---|
-| [01_pipeline_run.txt](evidence/01_pipeline_run.txt) | Events 35,025 raw -> 34,639 clean; tickets 167 -> 160 (duplicates and invalid rows dropped) |
-| [02_model_training.json](evidence/02_model_training.json) | AUC 0.75, base rate 24.5%, model v2 registered |
-| [03_lakebase_and_serving.txt](evidence/03_lakebase_and_serving.txt) | Lakebase loaded (160 tickets, 5 seeded lessons) |
+| [01_build_stages.md](evidence/01_build_stages.md) | Events 35,025 raw -> 34,639 clean, tickets 167 -> 160; AUC 0.75; Lakebase loaded (160 tickets, 5 lessons) |
+| [09_decisions_to_delta.md](evidence/09_decisions_to_delta.md) | Lakebase decisions synced to Delta; Genie answers "how often are drafts accepted as-is?" (currently 0 human reviews) |
 | [08_endpoint_scoring.md](evidence/08_endpoint_scoring.md) | Served model returns probabilities; 6,000 members scored through the endpoint; results match training-time scores to the dollar |
-| [04_genie_agent_answers.txt](evidence/04_genie_agent_answers.txt) | Genie answers via the metric view; on the causal question it says "association, not proof of cause" |
 | [05_review_agent_run.md](evidence/05_review_agent_run.md) | 6 tickets: 3 approved, 3 sent back by the independent reviewer; median 32 s to a first draft |
 | [06_eval_and_learning_loop.md](evidence/06_eval_and_learning_loop.md) | MLflow judges: safety, relevance, structure, no-causal-claims 1.0; honest-about-gaps 0.5; exact-figures 0.33. One ticket moved REVISE -> APPROVE after a saved lesson |
 | [07_app_smoke_test.md](evidence/07_app_smoke_test.md) | App queries, service-principal privileges and write path verified |
@@ -51,7 +50,7 @@ Measured in the build: 32 s median draft time, reviewer verdicts, eval scores, r
 
 ## Honest limitations
 - Synthetic data with built-in signal. The churn model is a pattern demo (AUC 0.75), not production accuracy.
-- The learning-loop result is one run with a **scripted** reviewer decision; it shows the mechanism, not a statistical improvement.
+- The only recorded decision is the **scripted** learning-loop demo, so the acceptance rate is not yet meaningful; the learning-loop result is one run; it shows the mechanism, not a statistical improvement.
 - The eval exposes a real weakness: drafts round percentages in the conclusion (exact-figures 0.33). That is the next lesson to teach.
 - The app's Submit-decision button has not been exercised by a live click; its privileges and SQL are covered by `tests/app_smoke_test.py`.
 - n = 6 tickets and LLM judges: treat scores as directional.
@@ -64,7 +63,8 @@ Measured in the build: 32 s median draft time, reviewer verdicts, eval scores, r
 5. `databricks postgres create-project dsoncall-febar`, then `lakebase/03_setup_lakebase.py`.
 6. `genie/build_genie_space.py` prints the Genie payload; create the space with `databricks genie create-space` and set `GENIE_SPACE_ID` in `agent/review_agent.py`.
 7. Copy `agent/review_agent.py` to `/Workspace/Users/<you>/febar/`, then run `agent/04_run_review_agent.py` and `05_eval_and_learning_loop.py`.
-8. Create the app with resources (warehouse, Genie space, two serving endpoints, MLflow experiment), create its Postgres role, run `lakebase/04_grant_app_role.py`, then `app/stage.sh` and `databricks apps deploy`.
+8. `lakebase/05_sync_decisions_to_delta.py` as a job syncs decisions to Delta; add `gold.agent_review_outcomes` to the Genie space (the builder already includes it).
+9. Create the app with resources (warehouse, Genie space, two serving endpoints, MLflow experiment), create its Postgres role, run `lakebase/04_grant_app_role.py`, then `app/stage.sh` and `databricks apps deploy`.
 
 Workspace-specific values to change: catalog name, Lakebase project, Genie space id, app service principal id.
 

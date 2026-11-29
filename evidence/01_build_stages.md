@@ -1,3 +1,46 @@
+# Build stages: run evidence (e2-demo-west)
+
+## Stage 1-2: Lakeflow pipeline and Unity Catalog
+
+Lakeflow pipeline febar-vitalia-pipeline (id 629f4974-d36f-4ec2-893b-fb2d3ed9b5ee), workspace e2-demo-west
+Update 8fecf5b2-de29-4cbc-a402-c439d7ae3c6a state: COMPLETED
+Data generator job run 859612624632835: SUCCESS
+
+Row counts after run (bronze -> silver shows data-quality expectations working):
+  bronze.members_raw       6000   -> silver.members           6000
+  bronze.events_raw       35025   -> silver.events_dedup     34639   (duplicates + orphan member events removed)
+  bronze.tickets_raw        167   -> silver.tickets_dedup      160   (6 duplicates + 1 invalid ticket removed)
+
+## Stage 3: churn model training (see 08_endpoint_scoring.md for serving)
+
+{
+ "model": "denisse_febar.ml.member_churn_model",
+ "version": 3,
+ "run_id": "8249ba7219f440ed87e29eb8a7e65ea0",
+ "metrics": {
+  "auc": 0.7512734771086188,
+  "avg_precision": 0.5154436107725426,
+  "base_rate": 0.24516666666666667,
+  "n_train": 4500,
+  "n_test": 1500
+ }
+}
+
+## Stage 4: Lakebase operational layer
+
+Lakebase project dsoncall-febar, branch production, endpoint primary (Postgres, autoscaling 1 CU)
+Setup job run 911990677155888: SUCCESS
+Row counts in schema oncall after load:
+  ticket_queue      160   (loaded from denisse_febar.gold.gold_ticket_queue)
+  review_packages     0   (filled by the agent)
+  review_decisions    0   (filled by the on-call DS in the app)
+  team_memory         5   (seeded lessons)
+
+Model serving: see 08_endpoint_scoring.md (endpoint febar-churn-model, now version 3, returns probabilities,
+and is used for batch scoring of every member).
+
+## Stage 5: Genie Agent answers (first version, before agent_review_outcomes was added)
+
 Genie Agent 'Vitalia Churn & Revenue Analyst' - live answers (e2-demo-west)
 
 Q: Which region has the most revenue at risk?
