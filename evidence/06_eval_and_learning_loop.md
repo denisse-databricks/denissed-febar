@@ -34,10 +34,4 @@ The analyst asks for the churn rate by plan for the last 90 days. The ticket ref
 
 **Important caveat:** the governed churn measures have no date filter. The figures below are **all-time for paying members**, not the last 90 days. The Genie Agent itself asked whether the requester wanted the last 90 days or the default period, and the query that was run applied no date window.
 
-**Clarifying question for the requester:** Do you accept an all-time churn figure for paying members by plan in place of a 90-day figure? If a true 90-day window is required, it would need a date-bounded source (for example, subscription event data), which is not available to the Genie Agent. How should we proceed?
-
-## Method and Data Sources
-- Source: governed metric view `denisse_febar.gold.member_retention_metrics`, queried through the Genie Agent.
-- Measures used: `Paying Members` and `Churn Rate`, grouped by `Plan` (rows with `Plan IS NULL` excluded), ordered by churn rate descending.
-- Population: paying members only. Free-trial members (`is_trial = true`) are excluded by definition in Unity Catalog.
-- Time window: **none applied** (all-time). The "last 90 days" requirement was ... [truncated here; full drafts are stored in Lakebase oncall.review_packages]
+**Clarifying question for the requester:** Do you accept an all-time churn figure for paying ... [truncated]

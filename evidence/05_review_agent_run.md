@@ -25,9 +25,6 @@ Median latency: 32.0 s. Assumed human baseline: about 3.5 hours per ticket.
 
 ## Sample draft: DSO-1009, Does paid social cause higher churn? Please confirm so we can cut the budget.
 
-## Question Interpretation
-Marketing asks whether paid social **causes** higher churn and wants confirmation so the paid social budget can be cut.
-
 - **The causal part cannot be confirmed from this data.** A grouped aggregate by acquisition channel can only show an association.
 - **What can be answered:** whether paid_social members churn at a higher rate than members from other acquisition channels.
 - **Table note:** the ticket references `gold_member_ltv_features`. The result below came from the governed metric view `member_retention_metrics`, not from that table.
@@ -39,9 +36,4 @@ Marketing asks whether paid social **causes** higher churn and wants confirmatio
 - **Not shown in the result:** the time window and the exact definition of "churned". Both should be confirmed before anyone acts on this.
 - **Limitations:**
   - The query is one-dimensional. It does not control for plan type, tenure, demographics, price, promotions or engagement.
-  - It contains no cost, CAC, LTV or revenue figures by channel, so it cannot support a budget decision on its own.
-
-## Proposed Conclusion
-- **Association, not cause.** Among paying members, paid_social has the highest churn rate of the 5 channels: **0.2974217311233886 (323 of 1,086)**. The lowest is referral at **0.2213740458015267 (261 of 1,179)**. That is a gap of about 7.6 percentage points.
-- **The data does not show that paid social causes churn.** Members acquired via paid social may differ systematically from other members, for example in promo sensitivity, plan type, intent or demographics. Any of these could produce the gap without paid social being the cause.
-- **Recommendation:** do not treat this as confirmation for cutting the budget. A reasonable next step is to review the result alongside channel-level CAC, LTV and ... [truncated here; full drafts are stored in Lakebase oncall.review_packages]
+  - It contains no cost, CAC, LTV or revenue figures by channel, so it cannot support a budget ... [truncated; full drafts are in Lakebase oncall.review_packages]
