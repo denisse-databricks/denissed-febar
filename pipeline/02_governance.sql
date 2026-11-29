@@ -8,3 +8,10 @@ ALTER TABLE denisse_febar.gold.gold_member_ltv_features ALTER COLUMN member_id S
 COMMENT ON COLUMN denisse_febar.gold.gold_member_ltv_features.is_trial IS 'TRUE for free-trial members. Trial rows have zero revenue; EXCLUDE from revenue/LTV metrics.';
 COMMENT ON COLUMN denisse_febar.gold.gold_member_ltv_features.churned IS 'TRUE if the member cancelled. Label for churn analysis.';
 COMMENT ON COLUMN denisse_febar.gold.gold_member_ltv_features.total_revenue_to_date IS 'Sum of renewal amounts over the last 6 billing cycles (USD).';
+
+-- PHI control: column mask on the member identifier. Replace <PHI_READERS_GROUP> with an access-controlled group.
+-- Authorized readers see the raw id; everyone else (including the app's service principal) sees a stable one-way pseudonym.
+CREATE OR REPLACE FUNCTION denisse_febar.gold.mask_member_id(member_id STRING) RETURNS STRING
+RETURN CASE WHEN is_member('<PHI_READERS_GROUP>') THEN member_id ELSE concat('masked-', substr(sha2(member_id, 256), 1, 10)) END;
+ALTER TABLE denisse_febar.gold.gold_member_scored ALTER COLUMN member_id SET MASK denisse_febar.gold.mask_member_id;
+ALTER MATERIALIZED VIEW denisse_febar.gold.gold_member_ltv_features ALTER COLUMN member_id SET MASK denisse_febar.gold.mask_member_id;

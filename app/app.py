@@ -137,3 +137,9 @@ with tab_imp:
         c2.bar_chart(lakehouse("SELECT `Region` AS region, ROUND(MEASURE(`Revenue At Risk`),0) AS revenue_at_risk FROM denisse_febar.gold.member_retention_metrics GROUP BY ALL").set_index("region"))
     except Exception as e:
         st.warning(f"Lakehouse metrics unavailable: {str(e)[:200]}")
+    try:  # PHI control check: what this app's own identity sees for member identifiers
+        ids = lakehouse("SELECT member_id FROM denisse_febar.gold.gold_member_scored ORDER BY member_id LIMIT 3")["member_id"].tolist()
+        print("PHI check: member_id sample as the app identity:", ids, flush=True)
+        st.caption("Data protection: member identifiers as this app sees them (column mask): " + ", ".join(ids))
+    except Exception as e:
+        print("PHI check failed:", str(e)[:200], flush=True)

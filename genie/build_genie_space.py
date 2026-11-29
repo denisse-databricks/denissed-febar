@@ -42,7 +42,7 @@ space = {
         {"column_name": "region", "enable_format_assistance": True, "enable_entity_matching": True},
         {"column_name": "acquisition_channel", "enable_format_assistance": True, "enable_entity_matching": True},
         {"column_name": "is_trial", "description": ["TRUE for free-trial members with zero revenue. Exclude from revenue and LTV questions."], "synonyms": ["free trial", "trial member"]},
-        {"column_name": "_source_file", "exclude": True}, {"column_name": "_ingested_at", "exclude": True}],
+        {"column_name": "member_id", "exclude": True}, {"column_name": "_source_file", "exclude": True}, {"column_name": "_ingested_at", "exclude": True}],
         key=lambda c: c["column_name"])}],
    "metric_views": [{"identifier": MV, "column_configs": sorted([
         {"column_name": "Plan", "enable_format_assistance": True, "enable_entity_matching": True},

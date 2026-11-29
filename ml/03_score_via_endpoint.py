@@ -35,6 +35,9 @@ scored = df[["member_id", "plan", "region", "acquisition_channel", "is_trial", "
 spark.createDataFrame(scored).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{CATALOG}.gold.gold_member_scored")
 spark.sql(f"COMMENT ON TABLE {CATALOG}.gold.gold_member_scored IS 'Churn probability and annualized revenue at risk per member, scored through the serving endpoint {ENDPOINT} (model version {version}). Trials have revenue_at_risk = 0.'")
 
+# PHI control: re-apply the member_id column mask (an overwrite can drop it); authorized readers see raw ids, everyone else a pseudonym
+spark.sql(f"ALTER TABLE {CATALOG}.gold.gold_member_scored ALTER COLUMN member_id SET MASK {CATALOG}.gold.mask_member_id")
+
 by_region = scored.groupby("region")["revenue_at_risk"].sum().round(0).sort_values(ascending=False).to_dict()
 out = {"endpoint": ENDPOINT, "model_version": str(version), "members_scored": len(scored), "seconds": elapsed,
        "high_risk_members": int((scored["risk_band"] == "high").sum()), "revenue_at_risk_by_region": by_region,
