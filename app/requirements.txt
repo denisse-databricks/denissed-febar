@@ -1,0 +1,7 @@
+databricks-sdk>=0.70
+psycopg[binary]>=3.2
+databricks-sql-connector
+mlflow-skinny>=3.4
+streamlit>=1.38
+pandas
+pyarrow

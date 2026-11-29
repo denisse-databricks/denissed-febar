@@ -1,0 +1,8 @@
+Lakeflow pipeline febar-vitalia-pipeline (id 629f4974-d36f-4ec2-893b-fb2d3ed9b5ee), workspace e2-demo-west
+Update 8fecf5b2-de29-4cbc-a402-c439d7ae3c6a state: COMPLETED
+Data generator job run 859612624632835: SUCCESS
+
+Row counts after run (bronze -> silver shows data-quality expectations working):
+  bronze.members_raw       6000   -> silver.members           6000
+  bronze.events_raw       35025   -> silver.events_dedup     34639   (duplicates + orphan member events removed)
+  bronze.tickets_raw        167   -> silver.tickets_dedup      160   (6 duplicates + 1 invalid ticket removed)

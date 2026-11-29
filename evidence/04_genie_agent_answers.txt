@@ -1,0 +1,14 @@
+Genie Agent 'Vitalia Churn & Revenue Analyst' - live answers (e2-demo-west)
+
+Q: Which region has the most revenue at risk?
+SQL: WITH ranked_regions AS (   SELECT     `Region`,     MEASURE(`Revenue At Risk`) AS `revenue_at_risk`,     MEASURE(`High Risk Members`) AS `high_risk_members`,     MEASURE(`Paying Members`) AS `paying_members`,     RANK() OVER (ORDER BY MEASURE(`Revenue At Risk`) DESC) AS `risk_rank`   FROM `denisse_febar`.`gold`.`member_retention_metrics`   WHERE `Region` IS NOT NULL   GROUP BY ALL ) SELECT   `Region`,   `revenue_at_risk`,   `high_risk_members`,   `paying_members` FROM ranked_regions WHERE `risk_rank` <= 1 ORDER BY `revenue_at_risk` DESC
+TEXT: **EMEA** has the most revenue at risk, with **90228.45** in revenue at risk, **214** high-risk members, and **1142** paying members.
+
+Q: Does paid social cause higher churn than other channels?
+SQL: SELECT `Acquisition Channel`, MEASURE(`Paying Members`) AS `paying_members`, MEASURE(`Churned Members`) AS `churned_members`, MEASURE(`Churn Rate`) AS `churn_rate` FROM `denisse_febar`.`gold`.`member_retention_metrics` WHERE `Acquisition Channel` IS NOT NULL GROUP BY ALL ORDER BY `churn_rate` DESC
+TEXT: Would you like to see a comparison of churn rates by acquisition channel or a deeper analysis that tries to identify factors contributing to churn?
+TEXT: This result shows an **association**, not proof of cause: among these **5 acquisition channels** for **paying members** (trials excluded), **paid_social** has the **highest churn rate** at **29.7%** with **323 churned members out of 1,086**, compared with **22.1%–24.2%** for the other channels shown. Across the channels returned, churn is highest for **paid_social** and lowest for **referral** at **22.1%**, a spread of about **7.6 percentage points**.
+
+Q: What is the churn rate by plan?
+SQL: SELECT `Plan`, MEASURE(`Paying Members`) AS `paying_members`, MEASURE(`Churn Rate`) AS `churn_rate` FROM `denisse_febar`.`gold`.`member_retention_metrics` WHERE `Plan` IS NOT NULL GROUP BY ALL ORDER BY `churn_rate` DESC
+TEXT: Among **paying members** shown here, **Basic** has the highest churn rate at **34.38%** (with **2,551** members), followed by **Premium** at **19.61%** (**1,698** members) and **Annual** at **12.58%** (**1,399** members). Across these 3 plans, churn is highest for lower-tier plans and lowest for **Annual**.

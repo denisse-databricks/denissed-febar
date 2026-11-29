@@ -1,0 +1,1 @@
+{"model": "denisse_febar.ml.member_churn_model", "version": 2, "run_id": "d49a8b39bf1f4ae49a2790a6f00e2e25", "metrics": {"auc": 0.7512734771086188, "avg_precision": 0.5154436107725426, "base_rate": 0.24516666666666667, "n_train": 4500, "n_test": 1500}, "revenue_at_risk_by_region": {"EMEA": 90228.0, "LATAM": 84901.0, "NA-East": 81985.0, "APAC": 81334.0, "NA-West": 76241.0}}
