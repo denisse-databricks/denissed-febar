@@ -1,4 +1,4 @@
-"""Vitalia DS On-Call Review app (Streamlit). Ticket queue -> agent draft -> independent review -> human decision -> memory."""
+"""Vitalia DS On-Call Review app (Streamlit): queue, agent draft, independent review, human decision, memory."""
 import os, time, json
 import pandas as pd
 import streamlit as st
@@ -9,7 +9,7 @@ from databricks import sql as dbsql
 import review_agent as ra
 
 st.set_page_config(page_title="DS On-Call Review", page_icon="🩺", layout="wide")
-BASELINE_H, REVIEW_H = 3.5, 1.0   # assumptions shown in the deck: hours per ticket without / with the agent
+BASELINE_H, REVIEW_H = 3.5, 1.0   # assumed hours per ticket without / with the agent
 
 mlflow.set_tracking_uri("databricks")
 if os.getenv("MLFLOW_EXPERIMENT_ID"):
@@ -21,7 +21,7 @@ def get_w():
     return WorkspaceClient()
 
 
-@st.cache_resource(ttl=2400)  # Lakebase OAuth tokens are short-lived: reconnect before they expire
+@st.cache_resource(ttl=2400)  # short-lived Lakebase OAuth tokens: reconnect early
 def get_conn():
     return ra.lakebase_conn(get_w())
 
@@ -48,7 +48,7 @@ st.caption("Vitalia (synthetic data). The agent drafts; a different model review
 
 tab_q, tab_mem, tab_imp = st.tabs(["Ticket queue", "Team memory", "Business impact"])
 
-# ------------------------------------------------------------------ queue
+# ---- queue
 with tab_q:
     tickets = q("""SELECT t.ticket_id, t.priority, t.requester_role, t.summary, t.status,
                           p.verdict, d.decision
@@ -105,7 +105,7 @@ with tab_q:
                         st.success("Saved. Decision recorded in Lakebase" + (" and lesson added to team memory." if lesson else "."))
                         time.sleep(1); st.rerun()
 
-# ------------------------------------------------------------------ memory
+# ---- memory
 with tab_mem:
     st.write("Lessons the agent recalls before every draft. They come from reviewer decisions, so the team's knowledge survives the weekly rotation.")
     mem = q("SELECT id, lesson, source_ticket, active, created_at FROM oncall.team_memory ORDER BY created_at DESC")
@@ -115,9 +115,9 @@ with tab_mem:
         if st.form_submit_button("Add") and new:
             q("INSERT INTO oncall.team_memory (lesson) VALUES (%s)", (new,)); st.rerun()
 
-# ------------------------------------------------------------------ impact
+# ---- impact
 with tab_imp:
-    d = q("SELECT decision, count(*) n FROM oncall.review_decisions GROUP BY 1")
+    d = q("SELECT decision, count(*) n FROM oncall.review_decisions WHERE reviewer NOT LIKE 'scripted%%' GROUP BY 1")
     n = int(d["n"].sum()) if d is not None and not d.empty else 0
     acc = int(d.loc[d["decision"] == "accept", "n"].sum()) if n else 0
     pk = q("SELECT count(*) n, percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_s) med FROM oncall.review_packages")
@@ -132,14 +132,15 @@ with tab_imp:
     c1, c2 = st.columns(2)
     try:
         c1.write("Churn rate by plan (trials excluded)")
-        c1.bar_chart(lakehouse("SELECT `Plan` AS plan, ROUND(MEASURE(`Churn Rate`),3) AS churn_rate FROM denisse_febar.gold.member_retention_metrics GROUP BY ALL").set_index("plan"))
+        c1.bar_chart(lakehouse("SELECT `Plan` AS plan, ROUND(MEASURE(`Churn Rate`),3) AS churn_rate FROM denisse_febar.gold.member_retention_metrics GROUP BY ALL").astype({"churn_rate": float}).set_index("plan"))
         c2.write("Annualized revenue at risk by region (USD)")
-        c2.bar_chart(lakehouse("SELECT `Region` AS region, ROUND(MEASURE(`Revenue At Risk`),0) AS revenue_at_risk FROM denisse_febar.gold.member_retention_metrics GROUP BY ALL").set_index("region"))
+        c2.bar_chart(lakehouse("SELECT `Region` AS region, ROUND(MEASURE(`Revenue At Risk`),0) AS revenue_at_risk FROM denisse_febar.gold.member_retention_metrics GROUP BY ALL").astype({"revenue_at_risk": float}).set_index("region"))
     except Exception as e:
         st.warning(f"Lakehouse metrics unavailable: {str(e)[:200]}")
-    try:  # PHI control check: what this app's own identity sees for member identifiers
-        ids = lakehouse("SELECT member_id FROM denisse_febar.gold.gold_member_scored ORDER BY member_id LIMIT 3")["member_id"].tolist()
-        print("PHI check: member_id sample as the app identity:", ids, flush=True)
-        st.caption("Data protection: member identifiers as this app sees them (column mask): " + ", ".join(ids))
+    try:  # PHI check: member ids as this app's identity sees them (the time bucket refreshes every 20 s)
+        d = lakehouse(f"SELECT member_id, (current_user() LIKE '%@%') AS human FROM denisse_febar.gold.gold_member_scored ORDER BY member_id LIMIT 3 /* {int(time.time() // 20)} */")
+        ids = d["member_id"].tolist()
+        print("PHI check: member ids as the app identity:", ids, "| human login:", bool(d["human"].iloc[0]), flush=True)
+        st.caption("Data protection: member ids as this app sees them (column mask): " + ", ".join(ids))
     except Exception as e:
         print("PHI check failed:", str(e)[:200], flush=True)
