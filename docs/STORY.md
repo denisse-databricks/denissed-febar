@@ -1,6 +1,6 @@
 # Vitalia DS On-Call Review Agent: business story and flow
 
-Customer: Vitalia (synthetic digital-health subscription company). Industry: Digital health / subscription.
+Customer: Vitalia (synthetic digital-health subscription company). Industry: Healthcare & Life Sciences, digital health. Outcome map: Health Plan Outcomes, Predict Member Churn (Enroll & Retain Members) and Deliver Digital Health Application (Personalize Engagement).
 All data is synthetic. No real customer data, tickets or identifiers are used.
 
 ## The problem
@@ -17,7 +17,7 @@ its caveats, SQL, and a written answer. Three things go wrong:
 ## KPIs (assumptions applied to the synthetic ticket volume, except where marked measured)
 | KPI | Today (assumed) | With the agent |
 |---|---|---|
-| Time to first response | ~2 days | < 15 minutes |
+| Time to first draft | ~2 days (assumed) | ~30 s (MEASURED: 32 s median over 6 tickets) |
 | DS time per ticket | ~3.5 h | ~1 h review |
 | Monthly DS hours on tickets | ~560 h | ~160 h (~2.5 FTE freed) |
 | Drafts accepted without rework | n/a | MEASURED from reviewer decisions in Lakebase |
@@ -34,8 +34,8 @@ its caveats, SQL, and a written answer. Three things go wrong:
 | 7 | Databricks App | On-call DS accepts / edits / rejects; nothing reaches the requester without a human |
 
 ## The closing loop
-Each accept/edit/reject writes a lesson to Lakebase. It becomes (a) memory for the next draft, (b) an eval case,
-(c) a KPI row. Decisions sync back to Delta so Genie can answer "how often are drafts accepted as-is?"
+Each accept/edit/reject writes a lesson to Lakebase. It becomes (a) memory for the next draft and (b) a KPI row
+shown in the app's impact tab. Not built yet: syncing decisions back to Delta so Genie can answer "how often are drafts accepted as-is?" and turning decisions into eval cases.
 
 ## Demo script (5 minutes)
 1. Ticket: "Does paid social cause higher churn? Confirm so we can cut the budget."
