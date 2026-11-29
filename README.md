@@ -46,7 +46,7 @@ raw JSON (members, events, tickets)
 | [07_app_smoke_test.md](evidence/07_app_smoke_test.md) | App queries, service-principal privileges and write path verified |
 
 ## Measured vs modeled
-Measured in the build: 32 s median draft time, reviewer verdicts, eval scores, row counts. **Modeled (assumptions, not measurements):** about 2 days and 3.5 hours per ticket today, 1 hour to review a draft, therefore about 560 -> 160 data science hours a month (about 2.5 people). The deck labels each.
+Measured in the build: 32 s median draft time, reviewer verdicts, eval scores, row counts. **Modeled (assumptions, not measurements):** about 2 days and 3.5 hours per ticket today, 1 hour to review a draft, therefore about 560 -> 160 data science hours a month (about 2.5 people). The deck labels each. The dollar value uses about $100 an hour: Levels.fyi US median data scientist total compensation, $182,350 (3,087 salaries, 2026-11-28), is about $88 an hour at 2,080 hours, plus an assumed 15% for benefits. That gives about $480K a year of freed capacity ($360K to $680K from the 25th to 75th percentile); a national median, not the customer's cost.
 
 ## Honest limitations
 - Synthetic data with built-in signal. The churn model is a pattern demo (AUC 0.75), not production accuracy.
